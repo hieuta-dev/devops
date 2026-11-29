@@ -20,10 +20,7 @@ jobs:
       - name: Run tests                   
         working-directory: ch5/sample-app-js
         run: npm test
-      
-      - name: Run Prettier Format
-        working-directory: ch5/sample-app-js
-        run: npm run format
+    
 
       - name: Run Prettier Check
         working-directory: ch5/sample-app-js
