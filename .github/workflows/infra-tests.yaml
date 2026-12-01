@@ -12,11 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
+      - name: Debug OIDC claims
+        run: |
+          TOKEN=$(curl -s -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
+          while [ $((${#PAYLOAD} % 4)) -ne 0 ]; do PAYLOAD="${PAYLOAD}="; done
+          echo "$PAYLOAD" | base64 -d | jq '{sub, aud, iss}'
       - uses: aws-actions/configure-aws-credentials@v3                          
         with:
           role-to-assume: arn:aws:iam::106217160565:role/lambda-sample-tests
           role-session-name: tests-${{ github.run_number }}-${{ github.actor }} 
-          aws-region: us-east-1
+          aws-region: ap-southeast-2
 
       - uses: opentofu/setup-opentofu@v1                                        
 
