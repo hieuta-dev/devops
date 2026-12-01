@@ -16,6 +16,6 @@ module "iam_roles" {
   enable_iam_role_for_testing = true                            
 
 
-  github_repo      = "hieuta-dev/devops" 
+  github_repo      = "hieuta-dev@290800895/devops@1453745753" 
   lambda_base_name = "lambda-sample"                            
 }
