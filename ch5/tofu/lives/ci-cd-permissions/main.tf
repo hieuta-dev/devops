@@ -7,15 +7,19 @@ module "oidc_provider" {
   provider_url = "https://token.actions.githubusercontent.com" 
 }
 module "iam_roles" {
-  source  = "brikis98/devops/book//modules/gh-actions-iam-roles"
-  version = "1.0.0"
+  source  = "../../modules/gh-actions-iam-roles"
 
   name              = "lambda-sample"                           
   oidc_provider_arn = module.oidc_provider.oidc_provider_arn    
 
   enable_iam_role_for_testing = true                            
+  enable_iam_role_for_plan  = true                                
+  enable_iam_role_for_apply = true                                
 
-
+  tofu_state_bucket         = "tofu-state-para-${var.environment}" 
+  tofu_state_dynamodb_table = "tofu-state-para-${var.environment}"
   github_repo      = "hieuta-dev@290800895/devops@1453745753" 
-  lambda_base_name = "lambda-sample"                            
+  lambda_base_name = "lambda-sample"
+  enable_kms = true
+  tofu_state_kms_key_arn = "arn:aws:kms:ap-southeast-2:106217160565:key/7453bbbe-a4f6-46a5-a657-47fa11a7586c"           
 }
