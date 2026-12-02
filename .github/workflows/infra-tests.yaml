@@ -22,11 +22,11 @@ jobs:
       - name: Tofu Validate
         working-directory: ch5/tofu/lives/lambda-sample
         run: |
-          tofu validate
+          tofu validate -var-file="../dev.tfvars"
       - name: Tofu Test
         env:
           TF_VAR_name: lambda-sample-${{ github.run_id }}                       
         working-directory: ch5/tofu/lives/lambda-sample
         run: |                                                                  
-          tofu init -backend=false -input=false
-          tofu test -verbose
+          tofu init -backend=false -input=false -var-file="../dev.tfvars"
+          tofu test -verbose 
