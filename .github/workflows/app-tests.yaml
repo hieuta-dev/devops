@@ -13,6 +13,15 @@ jobs:
         working-directory: ch5/sample-app-js
         run: npm install
 
+      - name: Run Static test
+        working-directory: ch5/sample-app-js
+        run: npm run lint
+
       - name: Run tests                   
         working-directory: ch5/sample-app-js
         run: npm test
+    
+
+      - name: Run Prettier Check
+        working-directory: ch5/sample-app-js
+        run: npm run format:check
