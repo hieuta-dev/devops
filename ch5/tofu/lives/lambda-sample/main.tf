@@ -11,6 +11,7 @@ module "function" {
   memory_size = 128                  
   timeout     = 5                    
 
+
   environment_variables = {          
     NODE_ENV = "production"
   }
