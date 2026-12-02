@@ -1,7 +1,8 @@
+
 name: Tofu Plan
 
 on:
-  pull_request:                                                             
+  pull_request:
     branches: ["master"]
     paths: ["ch5/tofu/lives/lambda-sample/**"]
 
@@ -9,10 +10,12 @@ jobs:
   plan:
     name: "Tofu Plan"
     runs-on: ubuntu-latest
+
     permissions:
-      pull-requests: write                                                  
+      pull-requests: write
       id-token: write
       contents: read
+
     steps:
       - uses: actions/checkout@v2
 
@@ -24,14 +27,21 @@ jobs:
 
       - uses: opentofu/setup-opentofu@v1
 
-      - name: tofu plan                                                     
+      - name: Tofu Plan
         id: plan
         working-directory: ch5/tofu/lives/lambda-sample
         run: |
-          tofu init -no-color -input=false -var-file="../dev.tfvars"
-          tofu plan -no-color -input=false -lock=false -var-file="../dev.tfvars"
+          echo "=== OpenTofu Version ==="
+          tofu version
 
-      - uses: peter-evans/create-or-update-comment@v4                       
+          echo "=== OpenTofu Init ==="
+          tofu init -no-color -input=false
+
+          echo "=== OpenTofu Plan ==="
+          tofu plan -no-color -input=false -lock=false \
+            -var-file="../dev.tfvars"
+
+      - uses: peter-evans/create-or-update-comment@v4
         if: always()
         env:
           RESULT_EMOJI: ${{ steps.plan.outcome == 'success' && '✅' || '⚠️' }}

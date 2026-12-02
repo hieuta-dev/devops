@@ -130,13 +130,13 @@ data "aws_iam_policy_document" "plan_serverless_app" {
     resources = [local.state_bucket_arn, "${local.state_bucket_arn}/*"]
   }
 
-    dynamic "statement" {
+  dynamic "statement" {
     for_each = var.enable_kms ? [1] : []
 
     content {
       sid       = "StateEncryptionKms"
       effect    = "Allow"
-      actions   = ["kms:Decrypt", "kms:DescribeKey"]
+      actions   = ["kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"]
       resources = [var.tofu_state_kms_key_arn]
     }
   }
