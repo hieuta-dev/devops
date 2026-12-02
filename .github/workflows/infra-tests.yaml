@@ -22,6 +22,7 @@ jobs:
       - name: Tofu Validate
         working-directory: ch5/tofu/lives/lambda-sample
         run: |
+          tofu init -backend=false -input=false -var-file="../dev.tfvars"
           tofu validate -var-file="../dev.tfvars"
       - name: Tofu Test
         env:
