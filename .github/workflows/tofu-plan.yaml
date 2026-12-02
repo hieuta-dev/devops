@@ -25,31 +25,6 @@ jobs:
           role-session-name: plan-${{ github.run_number }}-${{ github.actor }}
           aws-region: ap-southeast-2
 
-      - name: Debug AWS Identity
-        run: |
-          echo "=== AWS Identity ==="
-          aws sts get-caller-identity
-
-          echo "=== AWS Region ==="
-          aws configure get region
-
-      - name: Debug KMS Permissions
-        env:
-          KMS_KEY_ARN: ${{ secrets.TOFU_STATE_KMS_KEY_ARN }}
-        run: |
-          echo "=== KMS Describe Key ==="
-          aws kms describe-key \
-            --key-id "$KMS_KEY_ARN" \
-            --query 'KeyMetadata.{Arn:Arn,State:KeyState,Enabled:Enabled}' \
-            --output table
-
-          echo "=== KMS Generate Data Key ==="
-          aws kms generate-data-key \
-            --key-id "$KMS_KEY_ARN" \
-            --key-spec AES_256 \
-            --query 'KeyId' \
-            --output text
-
       - uses: opentofu/setup-opentofu@v1
 
       - name: Tofu Plan

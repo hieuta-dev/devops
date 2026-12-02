@@ -21,5 +21,5 @@ module "iam_roles" {
   github_repo      = "hieuta-dev@290800895/devops@1453745753" 
   lambda_base_name = "lambda-sample"
   enable_kms = true
-  tofu_state_kms_key_arn = "arn:aws:kms:ap-southeast-2:106217160565:key/7453bbbe-a4f6-46a5-a657-47fa11a7586c"           
+  tofu_state_kms_key_arn = "arn:aws:kms:ap-southeast-2:106217160565:key/92be8344-6878-45a0-96dd-6b65fa2c218c"           
 }
