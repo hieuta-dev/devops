@@ -13,13 +13,9 @@ module "function" {
 
 
   environment_variables = {          
-    NODE_ENV = "production"
+    NODE_ENV = "dev"
   }
 
   create_url = true
-
-
-
-
 
 }
