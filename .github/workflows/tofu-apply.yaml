@@ -18,7 +18,7 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::106217160565:role/lambda-sample-apply
           role-session-name: apply-${{ github.run_number }}-${{ github.actor }}
-          aws-region: us-east-2
+          aws-region: ap-southeast-2
 
       - uses: opentofu/setup-opentofu@v1
 
