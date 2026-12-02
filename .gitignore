@@ -22,7 +22,6 @@ AWSCLIV2.pkg
 .terraform.tfstate.lock.info
 
 # Local variable files and saved plans can contain sensitive values
-*.tfvars
 *.tfvars.json
 *.tfplan
 tfplan

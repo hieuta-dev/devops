@@ -3,7 +3,7 @@ name: Tofu Plan
 on:
   pull_request:                                                             
     branches: ["master"]
-    paths: ["ch5/tofu/lives/lambda-sample/**"]
+    paths: ["ch5/tofu/lives/lambda-sample/**", ".github/workflows/tofu-plan.yaml"]
 
 jobs:
   plan:

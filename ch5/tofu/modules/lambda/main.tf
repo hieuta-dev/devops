@@ -18,6 +18,10 @@ resource "aws_lambda_function" "function" {
   }
 }
 
+
+
+
+
 data "archive_file" "source_code" {
   type        = "zip"
   source_dir  = var.src_dir
