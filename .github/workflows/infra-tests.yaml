@@ -1,33 +1,61 @@
 name: Infrastructure Tests
 
-on: push
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment for infrastructure tests
+        type: choice
+        required: true
+        default: development
+        options:
+          - development
+          - staging
+          - production
 
 jobs:
   opentofu_test:
     name: "Run OpenTofu tests"
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_ENV: ${{ inputs.environment || 'development' }}
     permissions:                                                                
       id-token: write
       contents: read
     steps:
       - uses: actions/checkout@v2
+
+      - name: Load AWS configuration
+        id: aws_config
+        shell: bash
+        run: |
+          config=$(jq -ce --arg target "$DEPLOY_ENV" '.[$target]' .github/config/aws.json)
+          region=$(jq -er '.region' <<< "$config")
+          role_arn=$(jq -er '.test_role_arn' <<< "$config")
+          lambda_name_prefix=$(jq -er '.lambda_name_prefix' <<< "$config")
+
+          {
+            printf 'region=%s\n' "$region"
+            printf 'test_role_arn=%s\n' "$role_arn"
+            printf 'lambda_name_prefix=%s\n' "$lambda_name_prefix"
+          } >> "$GITHUB_OUTPUT"
+
       - uses: aws-actions/configure-aws-credentials@v3                          
         with:
-          role-to-assume: arn:aws:iam::106217160565:role/lambda-sample-tests
+          role-to-assume: ${{ steps.aws_config.outputs.test_role_arn }}
           role-session-name: tests-${{ github.run_number }}-${{ github.actor }} 
-          aws-region: ap-southeast-2
+          aws-region: ${{ steps.aws_config.outputs.region }}
 
       - uses: opentofu/setup-opentofu@v1                                        
 
       - name: Tofu Validate
-        working-directory: ch5/tofu/lives/lambda-sample
+        working-directory: ch6/tofu/lives/lambda-sample
         run: |
-          tofu init -backend=false -input=false -var-file="../dev.tfvars"
-          tofu validate -var-file="../dev.tfvars"
+          tofu init -backend=false -input=false -var-file="../${DEPLOY_ENV}.tfvars"
+          tofu validate -var-file="../${DEPLOY_ENV}.tfvars"
       - name: Tofu Test
         env:
-          TF_VAR_name: lambda-sample-${{ github.run_id }}                       
-        working-directory: ch5/tofu/lives/lambda-sample
-        run: |                                                                  
-          tofu init -backend=false -input=false -var-file="../dev.tfvars"
-          tofu test -verbose 
+          TF_VAR_name: ${{ steps.aws_config.outputs.lambda_name_prefix }}-${{ github.run_id }}
+        working-directory: ch6/tofu/lives/lambda-sample
+        run: tofu test -verbose -var-file="../${DEPLOY_ENV}.tfvars"

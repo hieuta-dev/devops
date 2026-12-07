@@ -130,16 +130,25 @@ data "aws_iam_policy_document" "plan_serverless_app" {
     resources = [local.state_bucket_arn, "${local.state_bucket_arn}/*"]
   }
 
-  dynamic "statement" {
-    for_each = var.enable_kms ? [1] : []
 
-    content {
-      sid       = "StateEncryptionKms"
-      effect    = "Allow"
-      actions   = ["kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"]
-      resources = [var.tofu_state_kms_key_arn]
-    }
+dynamic "statement" {
+  for_each = var.enable_kms ? [1] : []
+
+  content {
+    sid    = "StateEncryptionKms"
+    effect = "Allow"
+
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:GenerateDataKey",
+      "kms:DescribeKey"
+    ]
+
+    resources = [var.tofu_state_kms_key_arn]
   }
+}
+
 }
 
 locals {
@@ -168,7 +177,7 @@ data "aws_iam_policy_document" "assume_role_policy_for_apply" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values   = ["repo:${var.github_repo}:ref:refs/heads/master"]
     }
 
     condition {
@@ -225,14 +234,84 @@ data "aws_iam_policy_document" "apply_serverless_app" {
     resources = ["arn:aws:dynamodb:*:*:table/${var.tofu_state_dynamodb_table}"]
   }
 
+
   dynamic "statement" {
     for_each = var.enable_kms ? [1] : []
 
     content {
-      sid       = "StateEncryptionKms"
-      effect    = "Allow"
-      actions   = ["kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"]
+      sid    = "StateEncryptionKms"
+      effect = "Allow"
+
+      actions = [
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+        "kms:DescribeKey"
+      ]
+
       resources = [var.tofu_state_kms_key_arn]
     }
   }
+
+}
+
+
+locals {
+  tofu_state_kms_role_arns = compact(concat(
+    var.enable_iam_role_for_plan
+    ? [aws_iam_role.lambda_deploy_plan[0].arn]
+    : [],
+
+    var.enable_iam_role_for_apply
+    ? [aws_iam_role.lambda_deploy_apply[0].arn]
+    : []
+  ))
+}
+
+data "aws_iam_policy_document" "tofu_state_kms_key" {
+
+  # Allow AWS Account to manage IAM permissions for this KMS key
+  statement {
+    sid    = "EnableIamPermissions"
+    effect = "Allow"
+
+    principals {
+      type = "AWS"
+      identifiers = [
+        "arn:aws:iam::106217160565:root"
+      ]
+    }
+
+    actions   = ["kms:*"]
+    resources = ["*"]
+  }
+
+  # Allow Plan and Apply roles to use KMS
+  dynamic "statement" {
+    for_each = length(local.tofu_state_kms_role_arns) > 0 ? [1] : []
+
+    content {
+      sid    = "AllowPlanAndApplyRolesToUseKms"
+      effect = "Allow"
+
+      principals {
+        type        = "AWS"
+        identifiers = local.tofu_state_kms_role_arns
+      }
+
+      actions = [
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+        "kms:DescribeKey"
+      ]
+
+      resources = ["*"]
+    }
+  }
+}
+resource "aws_kms_key_policy" "tofu_state" {
+  key_id = var.tofu_state_kms_key_arn
+
+  policy = data.aws_iam_policy_document.tofu_state_kms_key.json
 }

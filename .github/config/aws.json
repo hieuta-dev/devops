@@ -1,0 +1,17 @@
+{
+  "development": {
+    "region": "ap-southeast-2",
+    "test_role_arn": "arn:aws:iam::106217160565:role/lambda-sample-tests",
+    "lambda_name_prefix": "lambda-sample"
+  },
+  "production": {
+    "region": "ap-southeast-2",
+    "test_role_arn": "arn:aws:iam::106217160565:role/lambda-sample-tests",
+    "lambda_name_prefix": "lambda-sample"
+  },
+  "staging": {
+    "region": "ap-southeast-2",
+    "test_role_arn": "arn:aws:iam::106217160565:role/lambda-sample-tests",
+    "lambda_name_prefix": "lambda-sample"
+  }
+}
