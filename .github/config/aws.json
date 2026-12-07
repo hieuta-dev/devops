@@ -1,17 +1,17 @@
 {
   "development": {
-    "region": "ap-southeast-2",
-    "test_role_arn": "arn:aws:iam::106217160565:role/lambda-sample-tests",
+    "region": "ap-southeast-1",
+    "test_role_arn": "arn:aws:iam::008631570742:role/lambda-sample-development-tests",
     "lambda_name_prefix": "lambda-sample"
   },
   "production": {
-    "region": "ap-southeast-2",
-    "test_role_arn": "arn:aws:iam::106217160565:role/lambda-sample-tests",
+    "region": "ap-northeast-2",
+    "test_role_arn": "arn:aws:iam::008631570742:role/lambda-sample-production-tests",
     "lambda_name_prefix": "lambda-sample"
   },
   "staging": {
     "region": "ap-southeast-2",
-    "test_role_arn": "arn:aws:iam::106217160565:role/lambda-sample-tests",
+    "test_role_arn": "arn:aws:iam::008631570742:role/lambda-sample-staging-tests",
     "lambda_name_prefix": "lambda-sample"
   }
 }
