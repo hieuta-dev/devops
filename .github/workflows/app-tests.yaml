@@ -3,25 +3,20 @@ name: Sample App Tests
 on: push                                  
 
 jobs:                                     
-  sample_app_tests:                       
-    name: "Run Tests Using Jest"
-    runs-on: ubuntu-latest                
-    steps:
-      - uses: actions/checkout@v2         
 
-      - name: Install dependencies        
-        working-directory: ch5/sample-app-js
+  lambda_sample_tests:
+    name: Run Lambda Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install Lambda dependencies
+        working-directory: ch6/tofu/lives/lambda-sample/src
         run: npm install
 
-      - name: Run Static test
-        working-directory: ch5/sample-app-js
-        run: npm run lint
-
-      - name: Run tests                   
-        working-directory: ch5/sample-app-js
+      - name: Run Lambda tests
+        working-directory: ch6/tofu/lives/lambda-sample/src
         run: npm test
-    
-
-      - name: Run Prettier Check
-        working-directory: ch5/sample-app-js
-        run: npm run format:check
