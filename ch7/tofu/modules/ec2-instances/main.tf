@@ -24,8 +24,6 @@ resource "aws_security_group_rule" "allow_ssh_inbound" {
 }
 
 resource "aws_security_group_rule" "allow_all_outbound" {
-  count = var.allow_accessing_from_external ? 1 : 0
-
   type              = "egress"
   protocol          = "-1"
   from_port         = 0
