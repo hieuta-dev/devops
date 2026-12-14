@@ -32,12 +32,7 @@ spec:
           host:  sample-app-backend-service
           port:
             number: 80
-          subnet: v1
-        weight: 50
-      - destination:
-          host:  sample-app-backend-service
-          port:
-            number: 80
-          subnet: v2
-        weight: 50  
+    match:
+      - uri:
+          prefix: /
     timeout: 12s
