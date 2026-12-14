@@ -20,7 +20,7 @@ resource "aws_db_instance" "postgres" {
 
   db_subnet_group_name   = one(aws_db_subnet_group.postgres[*].name)
   vpc_security_group_ids = [aws_security_group.db.id]
-  publicly_accessible    = var.vpc_config == null
+  publicly_accessible    = true
 
   replicate_source_db = var.replicate_source_db
 }
@@ -35,6 +35,14 @@ resource "aws_db_subnet_group" "postgres" {
 resource "aws_security_group" "db" {
   name   = var.name
   vpc_id = var.vpc_config == null ? null : var.vpc_config.vpc_id
+
+  ingress {
+    description = "Allow external PostgreSQL access"
+    protocol    = "tcp"
+    from_port   = 5432
+    to_port     = 5432
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 
   lifecycle {
     create_before_destroy = true

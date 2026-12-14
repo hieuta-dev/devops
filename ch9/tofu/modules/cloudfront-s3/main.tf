@@ -3,12 +3,14 @@ resource "aws_cloudfront_distribution" "website" {
 
   default_root_object = var.default_root_object
 
+  aliases = var.certificate_arn != null ? ["cloudfront.hieu-ta.com"] : []
+
   default_cache_behavior {
     allowed_methods        = ["GET", "HEAD"]
     cached_methods         = ["GET", "HEAD"]
     target_origin_id       = var.bucket_name
     cache_policy_id        = aws_cloudfront_cache_policy.policy.id
-    viewer_protocol_policy = "allow-all"
+    viewer_protocol_policy = var.certificate_arn != null ? "redirect-to-https" : "allow-all"
     compress               = true
   }
 
@@ -23,7 +25,11 @@ resource "aws_cloudfront_distribution" "website" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = var.certificate_arn == null
+
+    acm_certificate_arn      = var.certificate_arn
+    ssl_support_method       = var.certificate_arn != null ? "sni-only" : null
+    minimum_protocol_version = var.certificate_arn != null ? "TLSv1.2_2021" : null
   }
 
   restrictions {

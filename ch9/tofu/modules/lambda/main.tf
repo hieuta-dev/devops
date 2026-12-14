@@ -22,13 +22,21 @@ resource "aws_lambda_function" "function" {
     security_group_ids = [aws_security_group.lambda.id]
   }
 
-  depends_on = [aws_iam_role_policy_attachment.vpc_access]
+  depends_on = [aws_iam_role_policy_attachment.vpc_access, aws_security_group.lambda]
 }
 
 resource "aws_security_group" "lambda" {
   name        = "${var.name}-sg"
   description = "Security group for ${var.name}"
   vpc_id      = var.vpc_id
+
+  egress {
+    description = "Allow all outbound traffic"
+    protocol    = "-1"
+    from_port   = 0
+    to_port     = 0
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 data "archive_file" "source_code" {

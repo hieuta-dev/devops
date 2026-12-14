@@ -1,5 +1,37 @@
 provider "aws" {
-  region = "us-east-2"
+  region = "ap-southeast-2"
+}
+provider "aws" {
+  alias  = "us_east_1"
+  region = "us-east-1"
+}
+
+
+
+data "aws_secretsmanager_secret" "tls" {
+  name = "certificate"
+}
+
+data "aws_secretsmanager_secret_version" "tls" {
+  secret_id = data.aws_secretsmanager_secret.tls.id
+}
+
+locals {
+  tls = jsondecode(
+    data.aws_secretsmanager_secret_version.tls.secret_string
+  )
+}
+
+resource "aws_acm_certificate" "tls" {
+  provider = aws.us_east_1
+  certificate_body  = local.tls.cert
+  private_key       = local.tls.key
+  certificate_chain = local.tls.chain
+
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 module "s3_bucket" {
@@ -42,6 +74,7 @@ module "cloudfront" {
   default_ttl                 = 0
 
   default_root_object = "index.html"
+  certificate_arn = aws_acm_certificate.tls.arn
 }
 
 resource "aws_s3_bucket_policy" "allow_cloudfront_access" {
@@ -69,3 +102,18 @@ data "aws_iam_policy_document" "allow_cloudfront_access" {
 }
 
 
+data "aws_route53_zone" "zone" {                     
+  name = "hieu-ta.com"
+}
+
+resource "aws_route53_record" "www" {
+  zone_id = data.aws_route53_zone.zone.zone_id
+  name    = "cloudfront.hieu-ta.com"
+  type    = "A"
+
+  alias {
+    name                   = module.cloudfront.domain_name
+    zone_id                = module.cloudfront.hosted_zone_id
+    evaluate_target_health = false
+  }
+}

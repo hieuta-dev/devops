@@ -5,6 +5,7 @@
   "author": "Yevgeniy Brikman",
   "dependencies": {
     "knex": "^3.3.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "winston": "^3.19.0"
   }
 }
