@@ -34,7 +34,7 @@ sudo chmod 640 /var/log/bank/app.log
 
 # Copy CloudWatch Agent configuration
 sudo cp /home/app-user/sample-app/cloud-watch-config.json \
-  /opt/aws/amazon-cloudwatch-agent/etc/cloudwatch-agent.json
+  /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
 
 # Enable CloudWatch Agent on boot
 sudo systemctl enable amazon-cloudwatch-agent

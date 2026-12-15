@@ -1,5 +1,6 @@
 variable "name" {
   type = string
+  default = ""
 }
 
 variable "retention_in_days" {
