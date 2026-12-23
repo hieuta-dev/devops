@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sample-app-backend-sa
+  namespace: default
+
+
+--- 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-app-backend-service
+  namespace: default
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: sample-app-backend-pods
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+--- 
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app-backend-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sample-app-backend-pods
+  template:
+    metadata:
+      labels:
+        app: sample-app-backend-pods
+    spec:
+      serviceAccountName: sample-app-backend-sa
+      containers:
+        - name: sample-app-backend
+          image: 008631570742.dkr.ecr.ap-southeast-2.amazonaws.com/sample-app-backend:2.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: production
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 3
+      maxSurge: 0
+
+
+---
+
+apiVersion: security.istio.io/v1                             
+kind: AuthorizationPolicy
+metadata:
+  name: sample-app-backend-allow-frontend
+spec:
+  selector:
+    matchLabels:
+      app: sample-app-backend-pods                           
+  action: ALLOW
+  rules:                                                     
+  - from:
+    - source:
+        principals:
+          - "cluster.local/ns/default/sa/sample-app-frontend-sa"
+    to:
+    - operation:
+        methods: ["GET"]

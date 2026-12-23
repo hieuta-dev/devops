@@ -1,0 +1,92 @@
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: allow-without-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: sample-app-frontend-pods 
+  mtls:
+    mode: DISABLE    
+
+---
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sample-app-frontend-sa
+  namespace: default
+
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app-frontend-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sample-app-frontend-pods
+  template:
+    metadata:
+      labels:
+        app: sample-app-frontend-pods
+    spec:
+      serviceAccountName: sample-app-frontend-sa
+      containers:
+        - name: sample-app-frontend
+          image: 008631570742.dkr.ecr.ap-southeast-2.amazonaws.com/sample-sample-frontend:1.0.2
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "30000"
+              
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 3
+      maxSurge: 0
+
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-app-frontend-service
+  namespace: default
+
+spec:
+  type: LoadBalancer
+
+  selector:
+    app: sample-app-frontend-pods
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 30000
+
+
+---
+
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy                                     
+metadata:
+  name: sample-app-frontend-allow-http
+spec:
+  selector:
+    matchLabels:
+      app: sample-app-frontend-pods                           
+  action: ALLOW                                               
+  rules:                                                      
+  - to:
+    - operation:
+        methods: ["GET"]

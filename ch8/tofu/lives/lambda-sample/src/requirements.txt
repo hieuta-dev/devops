@@ -1,5 +1,0 @@
-certbot
-certbot-dns-route53
-boto3
-cryptography
-typing-extensions
